@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Prompt Professional - Trình Tạo Prompt Chuyên Nghiệp</title>
+    
+    <!-- Google Fonts cho tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="logo-gradient">
+                    <span class="logo-icon">✨</span>
+                </div>
+                <div class="logo-text">
+                    <h1>Auto Prompt Pro</h1>
+                    <span class="logo-subtitle">Phiên bản chuyên nghiệp</span>
+                </div>
+            </div>
+            
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-label">API Keys:</span>
+                    <span class="status-value" id="apiKeyCount">0</span>
+                    <span class="status-detail" id="apiKeyUsage">(POE: 0, Gemini: 0)</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Proxy:</span>
+                    <span class="status-value" id="proxyCount">0</span>
+                    <span class="status-detail" id="proxyUsage">(0/0)</span>
+                </div>
+                <div class="status-indicator-wrapper">
+                    <span class="status-indicator pulse" id="statusIndicator"></span>
+                    <span class="status-text" id="statusText">Sẵn sàng</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="dashboard">
+                <span class="tab-icon">📊</span>
+                <span class="tab-text">Bảng Điều Khiển</span>
+            </button>
+            <button class="tab-btn" data-tab="settings">
+                <span class="tab-icon">⚙️</span>
+                <span class="tab-text">Cài Đặt</span>
+            </button>
+        </nav>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-pane active">
+                <div class="dashboard-container">
+                    <!-- Advanced Settings Card -->
+                    <div class="advanced-settings-card">
+                        <div class="advanced-header">
+                            <span class="advanced-icon">⚡</span>
+                            <h3>Cài Đặt Nâng Cao</h3>
+                            <button class="toggle-advanced" id="toggleAdvanced">
+                                <span>▼</span>
+                            </button>
+                        </div>
+                        <div class="advanced-content" id="advancedContent">
+                            <div class="advanced-grid">
+                                <div class="advanced-item">
+                                    <label class="config-label">
+                                        <span class="label-icon">🔄</span>
+                                        Số luồng xử lý song song:
+                                    </label>
+                                    <select id="concurrentThreads" class="form-control">
+                                        <option value="1">1 luồng (An toàn)</option>
+                                        <option value="2">2 luồng (Cân bằng)</option>
+                                        <option value="3" selected>3 luồng (Nhanh)</option>
+                                        <option value="5">5 luồng (Rất nhanh)</option>
+                                    </select>
+                                    <span class="input-hint">Nhiều luồng = Nhanh hơn nhưng dễ bị rate limit</span>
+                                </div>
+                                
+                                <div class="advanced-item">
+                                    <label class="config-label">
+                                        <span class="label-icon">⏱️</span>
+                                        Thời gian chờ giữa các lượt gọi:
+                                    </label>
+                                    <div class="delay-controls">
+                                        <input type="number" id="minDelay" min="100" max="5000" value="300" class="form-control delay-input">
+                                        <span>-</span>
+                                        <input type="number" id="maxDelay" min="100" max="10000" value="1000" class="form-control delay-input">
+                                        <span>ms</span>
+                                    </div>
+                                    <span class="input-hint">Delay ngẫu nhiên giữa min và max (milliseconds)</span>
+                                </div>
+                                
+                                <div class="advanced-item">
+                                    <label class="config-label">
+                                        <span class="label-icon">🎯</span>
+                                        Chiến lược xoay proxy:
+                                    </label>
+                                    <select id="proxyStrategy" class="form-control">
+                                        <option value="round-robin">Round Robin (Tuần tự)</option>
+                                        <option value="random">Random (Ngẫu nhiên)</option>
+                                        <option value="least-used">Least Used (Ít dùng nhất)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="advanced-item">
+                                    <label class="config-label">
+                                        <span class="label-icon">💾</span>
+                                        Thư mục lưu file:
+                                    </label>
+                                    <div class="folder-selector">
+                                        <input type="text" id="downloadPath" class="form-control" readonly placeholder="Chọn thư mục...">
+                                        <button id="selectFolder" class="btn btn-sm">
+                                            <span>📁</span> Chọn
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Cấu hình danh mục -->
+                    <div class="step-card">
+                        <div class="step-header">
+                            <span class="step-number">1</span>
+                            <h2 class="step-title">Cấu Hình Danh Mục</h2>
+                        </div>
+                        
+                        <div class="config-section">
+                            <!-- Mode Selection -->
+                            <div class="config-group">
+                                <label class="config-label">
+                                    <span class="label-icon">🎯</span>
+                                    Chế độ tạo:
+                                </label>
+                                <div class="mode-selection">
+                                    <label class="radio-option">
+                                        <input type="radio" name="generationMode" value="auto" checked>
+                                        <span>Tự động (Tạo cấu trúc và prompt liên tục)</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="generationMode" value="manual">
+                                        <span>Thủ công (Xem và điều chỉnh từng bước)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="config-group">
+                                <label class="config-label">
+                                    <span class="label-icon">📁</span>
+                                    Nguồn danh mục:
+                                </label>
+                                <select id="categorySource" class="form-control select-gradient">
+                                    <option value="adobe">Danh mục Adobe Stock (19 categories)</option>
+                                    <option value="trending">Danh mục Trending (Tùy chỉnh)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="config-grid">
+                                <!-- Category Count - Will be hidden for Adobe -->
+                                <div class="config-item" id="categoryCountContainer">
+                                    <label class="config-label">
+                                        <span class="label-icon">📚</span>
+                                        Số danh mục:
+                                    </label>
+                                    <input type="number" id="categoryCount" min="1" max="50" value="15" class="form-control input-gradient">
+                                    <span class="input-hint">Tối đa 50 danh mục</span>
+                                </div>
+                                
+                                <div class="config-item">
+                                    <label class="config-label">
+                                        <span class="label-icon">📝</span>
+                                        Chủ đề/Danh mục:
+                                    </label>
+                                    <input type="number" id="topicCount" min="1" max="20" value="4" class="form-control input-gradient">
+                                    <span class="input-hint">Khuyến nghị: 3-5 chủ đề</span>
+                                </div>
+                                
+                                <div class="config-item">
+                                    <label class="config-label">
+                                        <span class="label-icon">🔍</span>
+                                        Chủ đề phụ/Chủ đề:
+                                    </label>
+                                    <input type="number" id="subtopicCount" min="1" max="10" value="2" class="form-control input-gradient">
+                                    <span class="input-hint">Khuyến nghị: 2-3 chủ đề phụ</span>
+                                </div>
+                            </div>
+                            
+                            <div class="calculation-display">
+                                <div class="calc-icon">🎯</div>
+                                <div class="calc-content">
+                                    <span class="calc-label">Tổng số chủ đề phụ sẽ tạo:</span>
+                                    <span class="calc-value" id="totalSubtopics">152</span>
+                                </div>
+                            </div>
+                            
+                            <button id="generateStructure" class="btn btn-primary btn-gradient">
+                                <span class="btn-icon">🚀</span>
+                                <span>Tạo Cấu Trúc Danh Mục</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Structure Preview - Enhanced Mind Map Style -->
+                    <div class="step-card" id="structurePreviewCard" style="display: none;">
+                        <div class="step-header">
+                            <span class="step-icon">🌳</span>
+                            <h2 class="step-title">Xem & Điều Chỉnh Cấu Trúc</h2>
+                        </div>
+                        
+                        <div class="structure-controls">
+                            <button id="expandAll" class="btn btn-sm">
+                                <span>➕</span> Mở rộng
+                            </button>
+                            <button id="collapseAll" class="btn btn-sm">
+                                <span>➖</span> Thu gọn
+                            </button>
+                            <button id="saveStructure" class="btn btn-sm btn-success">
+                                <span>💾</span> Lưu thay đổi
+                            </button>
+                        </div>
+                        
+                        <div class="tree-container">
+                            <div class="tree-view" id="structureTreeView">
+                                <!-- Enhanced tree structure will be rendered here -->
+                            </div>
+                        </div>
+                        
+                        <div class="structure-actions">
+                            <button id="confirmStructure" class="btn btn-primary">
+                                <span>✅</span> Xác nhận và tiếp tục
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Tạo Prompt -->
+                    <div class="step-card">
+                        <div class="step-header">
+                            <span class="step-number">2</span>
+                            <h2 class="step-title">Tạo Danh Sách Prompt</h2>
+                        </div>
+                        
+                        <div class="config-section">
+                            <!-- Prompt Generation Mode -->
+                            <div class="config-group">
+                                <label class="config-label">
+                                    <span class="label-icon">🎨</span>
+                                    Chế độ tạo prompt:
+                                </label>
+                                <div class="mode-selection">
+                                    <label class="radio-option">
+                                        <input type="radio" name="promptMode" value="diverse" checked>
+                                        <span>Đa dạng chủ thể (7 yếu tố chuyên nghiệp)</span>
+                                    </label>
+                                    <label class="radio-option">
+                                        <input type="radio" name="promptMode" value="everyday">
+                                        <span>Vật dụng đời sống thường ngày</span>
+                                    </label>
+                                </div>
+                                <span class="input-hint">Chọn phong cách tạo prompt phù hợp với nhu cầu</span>
+                            </div>
+
+                            <div class="config-group">
+                                <label class="config-label">
+                                    <span class="label-icon">💡</span>
+                                    Số prompt mỗi chủ đề phụ:
+                                </label>
+                                <input type="number" id="promptsPerSubtopic" min="1" max="200" value="80" class="form-control input-gradient">
+                                <span class="input-hint">Khuyến nghị: 50-100 prompt để đảm bảo chất lượng</span>
+                            </div>
+                            
+                            <div class="config-group">
+                                <label class="config-label">
+                                    <span class="label-icon">➕</span>
+                                    Nội dung thêm vào prompt:
+                                </label>
+                                <div class="addon-wrapper">
+                                    <select id="addonPosition" class="form-control addon-select">
+                                        <option value="end">Thêm vào cuối prompt</option>
+                                        <option value="start">Thêm vào đầu prompt</option>
+                                    </select>
+                                    <textarea id="promptAddition" class="form-control textarea-gradient" rows="3" 
+                                        placeholder="Example: 8k resolution, professional photography, ultra detailed, masterpiece..."></textarea>
+                                </div>
+                                <span class="input-hint">Sẽ được thêm vào tất cả prompt được tạo</span>
+                            </div>
+                            
+                            <div class="calculation-display">
+                                <div class="calc-icon">📊</div>
+                                <div class="calc-content">
+                                    <span class="calc-label">Tổng số prompt sẽ tạo:</span>
+                                    <span class="calc-value" id="totalPrompts">12,160</span>
+                                </div>
+                            </div>
+                            
+                            <button id="generatePrompts" class="btn btn-success btn-gradient" disabled>
+                                <span class="btn-icon">✨</span>
+                                <span>Bắt Đầu Tạo Prompt</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="results-section" id="resultsSection" style="display: none;">
+                        <div class="results-header">
+                            <div class="results-title">
+                                <span class="results-icon">✅</span>
+                                <h3>Kết Quả Tạo Prompt</h3>
+                            </div>
+                            <div class="results-actions">
+                                <span class="results-count">
+                                    Tổng số: <strong id="totalGenerated">0</strong> prompt
+                                </span>
+                                <div class="results-buttons">
+                                    <button id="addBulkText" class="btn btn-secondary">
+                                        <span class="btn-icon">➕</span>
+                                        Thêm text
+                                    </button>
+                                    <button id="copyResults" class="btn btn-secondary">
+                                        <span class="btn-icon">📋</span>
+                                        Sao chép
+                                    </button>
+                                    <button id="downloadResults" class="btn btn-download">
+                                        <span class="btn-icon">💾</span>
+                                        Tải xuống
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Results Table -->
+                        <div class="results-table-container">
+                            <table class="results-table" id="resultsTable">
+                                <thead>
+                                    <tr>
+                                        <th width="60">STT</th>
+                                        <th>Prompt</th>
+                                        <th width="100">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsTableBody">
+                                    <!-- Results will be rendered here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-pane">
+                <div class="settings-container">
+                    <!-- POE API Keys Section -->
+                    <div class="settings-card">
+                        <div class="settings-header">
+                            <span class="settings-icon">🔑</span>
+                            <h2>Cấu Hình POE API Keys</h2>
+                        </div>
+                        <div class="settings-content">
+                            <div class="input-group">
+                                <label class="input-label">
+                                    Nhập danh sách POE API Keys:
+                                </label>
+                                <textarea id="poeKeysInput" class="form-control large-textarea" rows="6" 
+                                    placeholder="Nhập mỗi POE API key trên một dòng&#10;VD:&#10;pk-XXXXXXXXXX&#10;pk-YYYYYYYYYY"></textarea>
+                                <div class="input-info">
+                                    <span class="info-icon">ℹ️</span>
+                                    <span>POE API Keys sẽ được ưu tiên sử dụng trước</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gemini API Keys Section -->
+                    <div class="settings-card">
+                        <div class="settings-header">
+                            <span class="settings-icon">🔮</span>
+                            <h2>Cấu Hình Gemini API Keys</h2>
+                        </div>
+                        <div class="settings-content">
+                            <div class="input-group">
+                                <label class="input-label">
+                                    Nhập danh sách Gemini API Keys:
+                                </label>
+                                <textarea id="geminiKeysInput" class="form-control large-textarea" rows="6" 
+                                    placeholder="Nhập mỗi Gemini API key trên một dòng&#10;Sẽ tự động dùng gemini-2.0-flash trước, sau đó chuyển sang flash-lite"></textarea>
+                                <div class="input-info">
+                                    <span class="info-icon">ℹ️</span>
+                                    <span>Gemini API sẽ được sử dụng khi hết POE API Keys. Tự động xoay giữa flash và flash-lite.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Proxy Section -->
+                    <div class="settings-card">
+                        <div class="settings-header">
+                            <span class="settings-icon">🌐</span>
+                            <h2>Cấu Hình Proxy</h2>
+                        </div>
+                        <div class="settings-content">
+                            <div class="input-group">
+                                <label class="input-label">
+                                    Nhập danh sách Proxy:
+                                </label>
+                                <textarea id="proxiesInput" class="form-control large-textarea" rows="8" 
+                                    placeholder="Format: IP:PORT:username:password&#10;VD:&#10;113.177.106.7:22106:user1:pass1&#10;142.252.251.100:8080:user2:pass2"></textarea>
+                                <div class="input-info">
+                                    <span class="info-icon">ℹ️</span>
+                                    <span>Mỗi proxy một dòng. Format: IP:PORT:username:password</span>
+                                </div>
+                            </div>
+                            <button id="testProxies" class="btn btn-secondary">
+                                <span class="btn-icon">🔌</span>
+                                Kiểm tra Proxy
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Save Settings -->
+                    <div class="settings-actions">
+                        <button id="resetSettings" class="btn btn-secondary">
+                            <span class="btn-icon">🔄</span>
+                            Đặt lại mặc định
+                        </button>
+                        <button id="saveSettings" class="btn btn-primary btn-gradient">
+                            <span class="btn-icon">💾</span>
+                            Lưu Cài Đặt
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Dialog Modal -->
+    <div id="customDialog" class="custom-dialog" style="display: none;">
+        <div class="dialog-overlay"></div>
+        <div class="dialog-content">
+            <div class="dialog-header">
+                <h3 id="dialogTitle">Nhập giá trị</h3>
+            </div>
+            <div class="dialog-body">
+                <input type="text" id="dialogInput" class="form-control" placeholder="Nhập nội dung...">
+            </div>
+            <div class="dialog-footer">
+                <button class="btn btn-secondary" onclick="closeDialog(false)">Hủy</button>
+                <button class="btn btn-primary" onclick="closeDialog(true)">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save File Dialog -->
+    <div id="saveFileDialog" class="custom-dialog" style="display: none;">
+        <div class="dialog-overlay"></div>
+        <div class="dialog-content">
+            <div class="dialog-header">
+                <h3>Lưu File Prompts</h3>
+            </div>
+            <div class="dialog-body">
+                <label>Tên file:</label>
+                <input type="text" id="saveFileName" class="form-control" placeholder="prompts_2024">
+                <small class="help-text">Không cần thêm đuôi .txt</small>
+            </div>
+            <div class="dialog-footer">
+                <button class="btn btn-secondary" onclick="closeSaveDialog(false)">Hủy</button>
+                <button class="btn btn-primary" onclick="closeSaveDialog(true)">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Modal Overlay -->
+    <div id="progressModal" class="progress-modal" style="display: none;">
+        <div class="progress-modal-overlay"></div>
+        <div class="progress-modal-content">
+            <div class="progress-modal-header">
+                <h2>
+                    <span class="progress-modal-icon">⚡</span>
+                    Đang Xử Lý
+                </h2>
+            </div>
+            
+            <div class="progress-modal-body">
+                <!-- Main Progress -->
+                <div class="progress-main">
+                    <div class="progress-label" id="progressLabel">Đang khởi tạo...</div>
+                    <div class="progress-bar-large">
+                        <div class="progress-bar-fill" id="progressBarFill">
+                            <span class="progress-percentage-large" id="progressPercentageLarge">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- API & Proxy Info -->
+                <div class="api-proxy-info">
+                    <div class="info-item">
+                        <span class="info-label">API Type:</span>
+                        <span class="info-value" id="currentApiType">--</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">API Key:</span>
+                        <span class="info-value" id="currentApiKey">--</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Proxy:</span>
+                        <span class="info-value" id="currentProxy">--</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Luồng đang chạy:</span>
+                        <span class="info-value" id="activeThreads">0</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Details -->
+                <div class="progress-details">
+                    <div class="progress-detail-item">
+                        <span class="detail-label">Trạng thái:</span>
+                        <span class="detail-value" id="progressStatus">Chuẩn bị...</span>
+                    </div>
+                    <div class="progress-detail-item">
+                        <span class="detail-label">Đã xử lý:</span>
+                        <span class="detail-value" id="progressProcessed">0 / 0</span>
+                    </div>
+                    <div class="progress-detail-item">
+                        <span class="detail-label">Thời gian còn lại:</span>
+                        <span class="detail-value" id="progressTimeRemaining">Đang tính...</span>
+                    </div>
+                    <div class="progress-detail-item">
+                        <span class="detail-label">Tốc độ:</span>
+                        <span class="detail-value" id="progressSpeed">0 prompt/phút</span>
+                    </div>
+                </div>
+                
+                <!-- Current Processing -->
+                <div class="progress-current">
+                    <div class="current-label">Đang xử lý:</div>
+                    <div class="current-value" id="currentProcessingDetail">...</div>
+                </div>
+                
+                <!-- Control Buttons -->
+                <div class="progress-controls">
+                    <button id="pauseBtn" class="btn btn-control">
+                        <span>⏸️</span> Tạm dừng
+                    </button>
+                    <button id="resumeBtn" class="btn btn-control" style="display: none;">
+                        <span>▶️</span> Tiếp tục
+                    </button>
+                    <button id="stopBtn" class="btn btn-control btn-danger">
+                        <span>⏹️</span> Dừng hẳn
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Add Modal -->
+    <div id="bulkAddModal" class="modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Thêm Text Hàng Loạt</h3>
+                <button class="modal-close" onclick="closeBulkAddModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Vị trí thêm:</label>
+                    <select id="bulkAddPosition" class="form-control">
+                        <option value="start">Thêm vào đầu mỗi prompt</option>
+                        <option value="end">Thêm vào cuối mỗi prompt</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nội dung thêm:</label>
+                    <textarea id="bulkAddText" class="form-control" rows="4" 
+                        placeholder="Example: professional photography, 8k resolution"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBulkAddModal()">Hủy</button>
+                <button class="btn btn-primary" onclick="applyBulkAdd()">Áp dụng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/api-manager.js"></script>
+    <script src="js/proxy-manager.js"></script>
+    <script src="js/prompt-generator.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

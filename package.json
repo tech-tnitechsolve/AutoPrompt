@@ -1,0 +1,62 @@
+{
+  "name": "auto-prompt",
+  "version": "1.0.0",
+  "description": "Auto Prompt Generator - Professional Edition",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "dist": "electron-builder --win",
+    "dist:win": "electron-builder --win --x64"
+  },
+  "keywords": ["prompt", "generator", "ai", "automation"],
+  "author": "Auto Prompt Team",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^27.0.0",
+    "electron-builder": "^24.6.4"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.1.3",
+    "openai": "^4.20.0",
+    "https-proxy-agent": "^7.0.2",
+    "node-fetch": "^3.3.2"
+  },
+  "build": {
+    "appId": "com.autoprompt.professional",
+    "productName": "Auto Prompt Professional",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!**/*.ts",
+      "!*.code-workspace",
+      "!.gitignore",
+      "!README.md"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "AutoPrompt-Setup-${version}.${ext}",
+      "publisherName": "Auto Prompt Team"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "installerHeaderIcon": "icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Auto Prompt",
+      "license": "license.txt"
+    }
+  }
+}

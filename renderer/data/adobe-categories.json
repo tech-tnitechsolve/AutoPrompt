@@ -1,0 +1,109 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Animals",
+      "description": "Wildlife, pets, insects, marine life"
+    },
+    {
+      "id": 2,
+      "name": "Buildings and Architecture",
+      "description": "Structures, interiors, exteriors, architectural details"
+    },
+    {
+      "id": 3,
+      "name": "Business",
+      "description": "Office, corporate, finance, commerce"
+    },
+    {
+      "id": 4,
+      "name": "Drinks",
+      "description": "Beverages, cocktails, coffee, tea"
+    },
+    {
+      "id": 5,
+      "name": "Environment",
+      "description": "Nature, ecology, sustainability, climate"
+    },
+    {
+      "id": 6,
+      "name": "States of Mind",
+      "description": "Emotions, feelings, moods, mental states"
+    },
+    {
+      "id": 7,
+      "name": "Food",
+      "description": "Cuisine, ingredients, cooking, dining"
+    },
+    {
+      "id": 8,
+      "name": "Graphic Resources",
+      "description": "Patterns, textures, backgrounds, design elements"
+    },
+    {
+      "id": 9,
+      "name": "Hobbies and Leisure",
+      "description": "Recreation, entertainment, pastimes, activities"
+    },
+    {
+      "id": 10,
+      "name": "Industry",
+      "description": "Manufacturing, production, industrial processes"
+    },
+    {
+      "id": 11,
+      "name": "Landscapes",
+      "description": "Scenery, vistas, natural environments"
+    },
+    {
+      "id": 12,
+      "name": "Lifestyle",
+      "description": "Daily life, wellness, fashion, home"
+    },
+    {
+      "id": 13,
+      "name": "People",
+      "description": "Portraits, groups, demographics, relationships"
+    },
+    {
+      "id": 14,
+      "name": "Plants and Flowers",
+      "description": "Flora, gardens, botanical, agriculture"
+    },
+    {
+      "id": 15,
+      "name": "Culture and Religion",
+      "description": "Traditions, beliefs, ceremonies, heritage"
+    },
+    {
+      "id": 16,
+      "name": "Science",
+      "description": "Research, technology, medicine, innovation"
+    },
+    {
+      "id": 17,
+      "name": "Social Issues",
+      "description": "Society, politics, environment, human rights"
+    },
+    {
+      "id": 18,
+      "name": "Sports",
+      "description": "Athletics, fitness, competition, recreation"
+    },
+    {
+      "id": 19,
+      "name": "Technology",
+      "description": "Digital, computing, innovation, gadgets"
+    },
+    {
+      "id": 20,
+      "name": "Transport",
+      "description": "Vehicles, travel, logistics, infrastructure"
+    },
+    {
+      "id": 21,
+      "name": "Work",
+      "description": "Careers, professions, workplace, labor"
+    }
+  ]
+}
